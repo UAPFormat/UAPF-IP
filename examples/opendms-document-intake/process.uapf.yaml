@@ -1,0 +1,58 @@
+# UAPF package — OpenDMS document intake demo
+# License: MIT
+#
+# This is the demo process the v0.1 reference runtime executes end-to-end
+# against an OpenDMS host. Simpler than the SRE skeleton: pure linear flow,
+# service tasks only, capabilities limited to the subset OpenDMS will expose
+# first.
+
+kind: uapf.package
+id: dev.uapf.examples.opendms-document-intake
+name: OpenDMS Document Intake
+description: |
+  Triggered when OpenDMS receives a new document. Classifies the document
+  by topic via AI, routes to the responsible team via DMN, and emits a
+  domain event for downstream subscribers.
+
+  Designed to be the first executable end-to-end demo of UAPF-IP v0.1
+  against a real document management host.
+version: 0.1.0
+level: 4
+
+owners:
+  - type: team
+    id: uapf.examples
+    contact: hello@uapf.dev
+
+lifecycle: draft
+
+cornerstones:
+  bpmn: true
+  dmn: true
+  cmmn: false
+  resources: true
+
+paths:
+  bpmn: bpmn
+  dmn: dmn
+  resources: resources
+  fixtures: fixtures
+
+processes:
+  - id: document-intake
+    bpmnProcessId: document-intake
+    description: Linear classify-and-route flow.
+
+decisions:
+  - id: topic-routing
+    dmnDecisionId: topic-routing
+    description: Map document topic to responsible team.
+
+requires_capabilities:
+  - ai.classify@1+
+  - event.emit@1+
+
+profiles_supported:
+  - uapf-ip-orchestrated
+
+guardrails: resources/guardrails.yaml

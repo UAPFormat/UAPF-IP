@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DMN decision table: map classified topic to responsible team.
+  Hit policy: FIRST so unknown topics fall through to the default rule.
+-->
+<dmn:definitions
+    xmlns:dmn="https://www.omg.org/spec/DMN/20191111/MODEL/"
+    id="Definitions_TopicRouting"
+    namespace="https://uapf.dev/examples">
+
+  <dmn:decision id="topic-routing" name="Topic routing">
+    <dmn:decisionTable hitPolicy="FIRST">
+
+      <dmn:input id="Input_Topic" label="Topic">
+        <dmn:inputExpression typeRef="string">
+          <dmn:text>topic</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+
+      <dmn:output id="Output_Team" label="team" name="team" typeRef="string"/>
+      <dmn:output id="Output_Priority" label="priority" name="priority" typeRef="string"/>
+
+      <dmn:rule id="R1">
+        <dmn:inputEntry><dmn:text>"legal"</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"legal-team"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>"normal"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+
+      <dmn:rule id="R2">
+        <dmn:inputEntry><dmn:text>"finance"</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"finance-team"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>"normal"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+
+      <dmn:rule id="R3">
+        <dmn:inputEntry><dmn:text>"hr"</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"hr-team"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>"normal"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+
+      <dmn:rule id="R4">
+        <dmn:inputEntry><dmn:text>"complaint"</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"customer-success"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>"high"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+
+      <dmn:rule id="R5">
+        <dmn:inputEntry><dmn:text>-</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"general-intake"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>"normal"</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+
+    </dmn:decisionTable>
+  </dmn:decision>
+</dmn:definitions>

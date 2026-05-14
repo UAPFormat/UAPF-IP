@@ -1,0 +1,11 @@
+{
+  "documentDid": "did:opendms:doc/2026/05/14/abc123",
+  "documentId": "DOC-2026-05-14-001",
+  "title": "Service complaint regarding May 11 outage",
+  "body": "We were unable to access the portal between 14:00 and 16:00 on May 11. This is the second occurrence this quarter. Requesting formal investigation and credit on next invoice per SLA section 4.3.",
+  "sender": {
+    "name": "ACME Corp",
+    "email": "ops@acme.example.com"
+  },
+  "receivedAt": "2026-05-14T08:32:11Z"
+}

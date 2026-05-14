@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  BPMN for the OpenDMS document intake demo process.
+
+  Designed for execution by the v0.1 reference runtime:
+  - Linear flow only, no gateways
+  - Service tasks with uapf:capability bindings
+  - One business rule task with uapf:decision binding
+  - No user tasks (deferred to v0.2)
+-->
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:uapf="https://uapf.dev/spec"
+    id="Definitions_DocumentIntake"
+    targetNamespace="https://uapf.dev/examples">
+
+  <bpmn:process id="document-intake" isExecutable="true">
+
+    <bpmn:startEvent id="StartEvent_DocumentReceived" name="Document received"/>
+
+    <bpmn:serviceTask
+        id="Task_ClassifyTopic"
+        name="Classify topic"
+        uapf:capability="ai.classify@1"/>
+
+    <bpmn:businessRuleTask
+        id="Decision_RouteByTopic"
+        name="Route by topic"
+        uapf:decision="topic-routing"/>
+
+    <bpmn:serviceTask
+        id="Task_EmitRouted"
+        name="Emit document.routed"
+        uapf:capability="event.emit@1"/>
+
+    <bpmn:endEvent id="EndEvent_Routed" name="Routed"/>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_DocumentReceived" targetRef="Task_ClassifyTopic"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_ClassifyTopic"         targetRef="Decision_RouteByTopic"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Decision_RouteByTopic"      targetRef="Task_EmitRouted"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_EmitRouted"            targetRef="EndEvent_Routed"/>
+
+  </bpmn:process>
+</bpmn:definitions>

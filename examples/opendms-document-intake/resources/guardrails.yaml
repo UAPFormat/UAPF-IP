@@ -1,0 +1,29 @@
+# Guardrails for the OpenDMS document intake demo process
+
+scope:
+  domain: document-management
+  classification: internal-use
+  legal_basis: organizational-policy
+
+ai:
+  allowed_models:
+    - claude-sonnet-4-6
+    - claude-opus-4-7
+  forbidden_inputs:
+    - personas_kods       # national ID number (LV-specific example; can be replaced)
+    - bank_account
+    - signature_image
+  pii_redactor: required
+  max_confidence_for_autocomplete: 0.80
+  decisions_ai_may_make_unattended: []
+  decisions_ai_may_recommend:
+    - topic_classification
+
+human_oversight:
+  required_for:
+    - final_routing_for_complaints
+  reviewer_role: document-administrator
+
+audit:
+  vc_signature_per_step: optional   # v0.1 stub; production = required
+  retention_years: 2
