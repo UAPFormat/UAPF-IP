@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  BPMN skeleton for SRE incident response.
+  This is a stub showing the process structure; full BPMN with
+  proper element coordinates and capability bindings will land
+  alongside the reference engine implementation.
+-->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:uapf="https://uapf.dev/spec"
+                  id="Definitions_IncidentResponse"
+                  targetNamespace="https://uapf.dev/examples">
+  <bpmn:process id="incident-response" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_AlertReceived" name="Alert received"/>
+
+    <bpmn:serviceTask id="Task_ReadAlertMetadata" name="Read alert metadata"
+                      uapf:capability="data.read@1"/>
+    <bpmn:serviceTask id="Task_ClassifySeverity" name="Classify severity (AI)"
+                      uapf:capability="ai.classify@1"/>
+    <bpmn:businessRuleTask id="Decision_RouteBySeverity" name="Route by severity"
+                           uapf:decision="severity-routing"/>
+    <bpmn:serviceTask id="Task_LookupOnCall" name="Look up on-call engineer"
+                      uapf:capability="data.read@1"/>
+    <bpmn:userTask id="Task_AssignToOnCall" name="Assign to on-call"
+                   uapf:capability="task.assign@1"/>
+    <bpmn:serviceTask id="Task_EmitIncidentOpened" name="Emit incident.opened"
+                      uapf:capability="event.emit@1"/>
+    <bpmn:userTask id="Task_AwaitResolution" name="Await resolution or escalation"
+                   uapf:capability="task.complete@1"/>
+    <bpmn:serviceTask id="Task_DraftSummary" name="Draft post-incident summary (AI)"
+                      uapf:capability="ai.complete@1"/>
+    <bpmn:serviceTask id="Task_WriteIncident" name="Write incident record"
+                      uapf:capability="data.write@1"/>
+    <bpmn:serviceTask id="Task_EmitIncidentClosed" name="Emit incident.closed"
+                      uapf:capability="event.emit@1"/>
+    <bpmn:endEvent id="EndEvent_IncidentClosed" name="Incident closed"/>
+
+    <!-- Sequence flows omitted in this skeleton; will be filled in alongside the reference engine implementation. -->
+  </bpmn:process>
+</bpmn:definitions>

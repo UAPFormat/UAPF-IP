@@ -1,0 +1,164 @@
+# UAPF-IP Capability Namespace: ai
+# License: MIT
+
+namespace: ai
+title: AI model invocation
+abstract: |
+  Capabilities for invoking AI models from within a process, with
+  guardrails enforced by the host. Any host with model bindings —
+  direct API integrations, MCP servers, or local models — typically
+  implements these operations.
+  
+  All ai.* operations are subject to guardrails declared in the session
+  policy snapshot and enforced by the host before the model is invoked.
+  Hosts MUST refuse invocations that violate the active guardrails and
+  emit a policy_violation event.
+
+status:
+  spec_version: v0.1
+  stability: reserved-normative
+  introduced: 2026
+
+operations:
+
+  ai.complete:
+    version: 1
+    summary: Free-form completion against an allowed model.
+    input:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: object }
+        modelHint:
+          type: string
+          description: Optional model identifier. Host MUST resolve against guardrails allowlist; MAY substitute equivalent.
+        maxTokens: { type: integer }
+        temperature: { type: number }
+        stopSequences: { type: array, items: { type: string } }
+    output:
+      type: object
+      required: [text, modelUsed]
+      properties:
+        text: { type: string }
+        modelUsed: { type: string }
+        redactionsApplied:
+          type: array
+          items: { type: string }
+          description: Categories of redaction the host applied before model invocation.
+        usage:
+          type: object
+          properties:
+            inputTokens: { type: integer }
+            outputTokens: { type: integer }
+    side_effects:
+      - external_call
+    sla:
+      invocation_timeout_ms: 60000
+    failure_modes:
+      - model_disallowed
+      - guardrail_violation
+      - content_filtered
+      - model_unavailable
+      - quota_exceeded
+
+  ai.classify:
+    version: 1
+    summary: Classify an input against a labelled set of categories.
+    input:
+      type: object
+      required: [text, categories]
+      properties:
+        text: { type: string }
+        categories:
+          type: array
+          items: { type: string }
+        multiLabel: { type: boolean, default: false }
+        modelHint: { type: string }
+    output:
+      type: object
+      required: [predictions, modelUsed]
+      properties:
+        predictions:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              confidence: { type: number, minimum: 0, maximum: 1 }
+        modelUsed: { type: string }
+        redactionsApplied: { type: array, items: { type: string } }
+    side_effects:
+      - external_call
+    sla:
+      invocation_timeout_ms: 30000
+    failure_modes:
+      - model_disallowed
+      - guardrail_violation
+      - model_unavailable
+
+  ai.extract:
+    version: 1
+    summary: Extract typed fields from unstructured content.
+    input:
+      type: object
+      required: [text, schema]
+      properties:
+        text: { type: string }
+        schema:
+          type: object
+          description: JSON Schema describing the extraction target.
+        modelHint: { type: string }
+    output:
+      type: object
+      required: [extracted, modelUsed]
+      properties:
+        extracted: { type: object }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        modelUsed: { type: string }
+        redactionsApplied: { type: array, items: { type: string } }
+    side_effects:
+      - external_call
+    sla:
+      invocation_timeout_ms: 30000
+    failure_modes:
+      - schema_unsatisfiable
+      - model_disallowed
+      - guardrail_violation
+      - model_unavailable
+
+  ai.redact:
+    version: 1
+    summary: Detect and redact sensitive content from text.
+    input:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        categories:
+          type: array
+          items:
+            type: string
+            enum: [pii_name, pii_id_number, pii_address, pii_financial, pii_health, custom]
+          description: If absent, host applies its default redaction profile.
+    output:
+      type: object
+      required: [redactedText, detections]
+      properties:
+        redactedText: { type: string }
+        detections:
+          type: array
+          items:
+            type: object
+            properties:
+              category: { type: string }
+              offset: { type: integer }
+              length: { type: integer }
+    side_effects: []
+    sla:
+      invocation_timeout_ms: 10000
+    failure_modes:
+      - model_unavailable

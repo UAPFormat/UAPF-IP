@@ -1,0 +1,163 @@
+# UAPF-IP Capability Namespace: task
+# License: MIT
+
+namespace: task
+title: Work item management
+abstract: |
+  Capabilities for routing human work items: assigning, completing,
+  escalating, and reassigning tasks managed by the host. Any host
+  that maintains a user inbox (document management systems, ITSM,
+  HRIS, casework systems, CRMs) typically implements these operations.
+
+status:
+  spec_version: v0.1
+  stability: reserved-normative
+  introduced: 2026
+
+operations:
+
+  task.assign:
+    version: 1
+    summary: Assign a new work item to a role or specific user.
+    input:
+      type: object
+      required: [role, payload]
+      properties:
+        role:
+          type: string
+          description: |
+            Role identifier the task is assigned to (e.g. "claims-adjuster",
+            "on-call-engineer"). Host resolves to a specific user.
+        assignee:
+          type: string
+          description: |
+            Optional specific user identifier. If present, supersedes role
+            resolution.
+        payload:
+          type: object
+          description: Domain payload the task carries. Opaque to the runtime.
+        dueBy:
+          type: string
+          format: date-time
+          description: Deadline for task completion.
+        priority:
+          type: string
+          enum: [low, normal, high, urgent]
+          default: normal
+        guardrails:
+          $ref: "../schemas/guardrails.schema.json"
+          description: |
+            Policy constraints attached to this task. Host MUST enforce
+            (e.g. PII redaction, role-restricted access).
+    output:
+      type: object
+      required: [taskInstanceId]
+      properties:
+        taskInstanceId:
+          type: string
+          description: Host-assigned identifier; opaque to the runtime.
+        assignee:
+          type: string
+          description: Resolved user identifier.
+        accessUrl:
+          type: string
+          format: uri
+          description: Direct URL where the assignee can interact with the task.
+    side_effects:
+      - state_mutation
+      - user_notification
+    sla:
+      invocation_timeout_ms: 5000
+    failure_modes:
+      - role_unresolvable
+      - assignee_unavailable
+      - quota_exceeded
+      - policy_violation
+
+  task.complete:
+    version: 1
+    summary: Mark an assigned task as completed and submit its result.
+    input:
+      type: object
+      required: [taskInstanceId, result]
+      properties:
+        taskInstanceId: { type: string }
+        result:
+          type: object
+          description: Domain-specific completion payload.
+        completedBy:
+          type: string
+          description: Identifier of the user who completed the task.
+        completedAt:
+          type: string
+          format: date-time
+    output:
+      type: object
+      required: [acknowledged]
+      properties:
+        acknowledged: { type: boolean }
+    side_effects:
+      - state_mutation
+    sla:
+      invocation_timeout_ms: 3000
+    failure_modes:
+      - task_not_found
+      - task_already_completed
+      - unauthorized
+
+  task.escalate:
+    version: 1
+    summary: Escalate an open task to a higher role or supervisor.
+    input:
+      type: object
+      required: [taskInstanceId, reason]
+      properties:
+        taskInstanceId: { type: string }
+        reason: { type: string }
+        targetRole:
+          type: string
+          description: Optional explicit escalation target. If absent, host resolves via its escalation policy.
+    output:
+      type: object
+      required: [escalatedTo]
+      properties:
+        escalatedTo: { type: string }
+        newTaskInstanceId:
+          type: string
+          description: If escalation creates a new task instance, its identifier.
+    side_effects:
+      - state_mutation
+      - user_notification
+    sla:
+      invocation_timeout_ms: 5000
+    failure_modes:
+      - task_not_found
+      - no_escalation_path
+      - unauthorized
+
+  task.reassign:
+    version: 1
+    summary: Reassign an open task to a different role or user.
+    input:
+      type: object
+      required: [taskInstanceId]
+      properties:
+        taskInstanceId: { type: string }
+        newRole: { type: string }
+        newAssignee: { type: string }
+        reason: { type: string }
+    output:
+      type: object
+      required: [reassignedTo]
+      properties:
+        reassignedTo: { type: string }
+    side_effects:
+      - state_mutation
+      - user_notification
+    sla:
+      invocation_timeout_ms: 5000
+    failure_modes:
+      - task_not_found
+      - role_unresolvable
+      - assignee_unavailable
+      - unauthorized

@@ -1,0 +1,47 @@
+# UAPF package manifest for the SRE incident response example
+# License: MIT
+
+kind: uapf.package
+id: com.example.sre.incident-response
+name: SRE Incident Response
+description: |
+  Orchestrates triage and response for monitoring-detected SLO violations.
+  Reads alert and metric data, classifies severity with AI, assigns to
+  on-call engineer, drafts post-incident summary, records closure.
+version: 1.0.0
+level: 4
+
+owners:
+  - type: team
+    id: example.sre
+    contact: sre@example.com
+
+lifecycle: draft
+
+cornerstones:
+  bpmn: true
+  dmn: true
+  cmmn: false
+  resources: true
+
+paths:
+  bpmn: bpmn
+  dmn: dmn
+  resources: resources
+  fixtures: fixtures
+  metadata: metadata
+
+requires_capabilities:
+  - data.read@1+
+  - data.write@1+
+  - ai.classify@1+
+  - ai.complete@1+
+  - task.assign@1+
+  - task.complete@1+
+  - task.escalate@1+
+  - event.emit@1+
+
+profiles_supported:
+  - uapf-ip-orchestrated
+
+guardrails: resources/guardrails.yaml

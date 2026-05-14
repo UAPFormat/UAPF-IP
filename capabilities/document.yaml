@@ -1,0 +1,133 @@
+# UAPF-IP Capability Namespace: document
+# License: MIT
+
+namespace: document
+title: Document management
+abstract: |
+  Capabilities for working with documents and unstructured content:
+  fetching, storing, signing, and archiving. Hosts that provide document
+  management systems, content stores, S3-likes, or signature platforms
+  typically implement these operations.
+
+status:
+  spec_version: v0.1
+  stability: reserved-normative
+  introduced: 2026
+
+operations:
+
+  document.fetch:
+    version: 1
+    summary: Fetch a document by identifier.
+    input:
+      type: object
+      required: [documentId]
+      properties:
+        documentId: { type: string }
+        version: { type: string }
+        includeContent: { type: boolean, default: false }
+    output:
+      type: object
+      required: [documentId, metadata]
+      properties:
+        documentId: { type: string }
+        metadata: { type: object }
+        contentRef:
+          type: string
+          format: uri
+          description: URI to fetch the binary content (host-controlled lifetime).
+        content:
+          type: string
+          contentEncoding: base64
+          description: Inline content if `includeContent` was true and size permits.
+    side_effects: []
+    sla:
+      invocation_timeout_ms: 5000
+    failure_modes:
+      - document_not_found
+      - unauthorized
+      - content_too_large
+
+  document.store:
+    version: 1
+    summary: Store a new document or new version of an existing document.
+    input:
+      type: object
+      required: [metadata, content]
+      properties:
+        documentId:
+          type: string
+          description: If present, store as new version of existing document.
+        metadata: { type: object }
+        content:
+          type: string
+          contentEncoding: base64
+        contentType: { type: string }
+    output:
+      type: object
+      required: [documentId, version]
+      properties:
+        documentId: { type: string }
+        version: { type: string }
+        contentHash: { type: string }
+    side_effects:
+      - state_mutation
+    sla:
+      invocation_timeout_ms: 10000
+    failure_modes:
+      - validation_failed
+      - quota_exceeded
+      - unauthorized
+
+  document.sign:
+    version: 1
+    summary: Apply a digital signature to a document.
+    input:
+      type: object
+      required: [documentId, signerDid]
+      properties:
+        documentId: { type: string }
+        signerDid: { type: string }
+        signatureType:
+          type: string
+          enum: [JsonWebSignature2020, eIDAS-QES, eIDAS-AdES]
+    output:
+      type: object
+      required: [signatureRef]
+      properties:
+        signatureRef: { type: string }
+        signedAt: { type: string, format: date-time }
+    side_effects:
+      - state_mutation
+      - external_call
+    sla:
+      invocation_timeout_ms: 15000
+    failure_modes:
+      - document_not_found
+      - signer_unauthorized
+      - signature_service_unavailable
+
+  document.archive:
+    version: 1
+    summary: Move a document to long-term archival storage.
+    input:
+      type: object
+      required: [documentId]
+      properties:
+        documentId: { type: string }
+        retentionYears: { type: integer }
+        legalHold: { type: boolean, default: false }
+    output:
+      type: object
+      required: [archiveRef]
+      properties:
+        archiveRef: { type: string }
+        retainUntil: { type: string, format: date-time }
+    side_effects:
+      - state_mutation
+    sla:
+      invocation_timeout_ms: 10000
+    failure_modes:
+      - document_not_found
+      - already_archived
+      - unauthorized

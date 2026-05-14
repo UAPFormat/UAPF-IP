@@ -1,0 +1,33 @@
+# Guardrails policy for the SRE incident response process
+# Loaded by the runtime at session start; enforced by every ai.* invocation.
+
+scope:
+  domain: software-operations
+  classification: internal-use
+  legal_basis: organizational-policy
+
+ai:
+  allowed_models:
+    - claude-sonnet-4-6
+    - claude-opus-4-7
+  forbidden_inputs:
+    - customer_pii
+    - api_keys
+    - service_account_tokens
+    - production_secrets
+  pii_redactor: required
+  max_confidence_for_autocomplete: 0.85
+  decisions_ai_may_make_unattended: []
+  decisions_ai_may_recommend:
+    - severity_classification
+    - summary_drafting
+
+human_oversight:
+  required_for:
+    - incident_closure
+    - public_communication
+  reviewer_role: on-call-engineer
+
+audit:
+  vc_signature_per_step: required
+  retention_years: 2

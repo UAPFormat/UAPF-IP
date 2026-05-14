@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DMN skeleton for severity-based routing.
+  Hit policy: UNIQUE. Inputs: severity classification, business hours flag.
+  Outputs: response track and SLA minutes.
+-->
+<dmn:definitions xmlns:dmn="https://www.omg.org/spec/DMN/20191111/MODEL/"
+                 id="Definitions_SeverityRouting"
+                 namespace="https://uapf.dev/examples">
+  <dmn:decision id="severity-routing" name="Severity routing">
+    <dmn:decisionTable hitPolicy="UNIQUE">
+      <dmn:input id="Input_Severity" label="Severity">
+        <dmn:inputExpression typeRef="string"><dmn:text>severity</dmn:text></dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="Input_BusinessHours" label="Business hours">
+        <dmn:inputExpression typeRef="boolean"><dmn:text>businessHours</dmn:text></dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="Output_Track" label="Response track" typeRef="string"/>
+      <dmn:output id="Output_SLA" label="SLA minutes" typeRef="number"/>
+
+      <dmn:rule id="R1">
+        <dmn:inputEntry><dmn:text>"critical"</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry><dmn:text>-</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"page-immediate"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>15</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="R2">
+        <dmn:inputEntry><dmn:text>"high"</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry><dmn:text>true</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"page-business-hours"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>60</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="R3">
+        <dmn:inputEntry><dmn:text>"high"</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry><dmn:text>false</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"page-after-hours"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>30</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="R4">
+        <dmn:inputEntry><dmn:text>"medium"</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry><dmn:text>-</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"queue-for-business-hours"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>240</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="R5">
+        <dmn:inputEntry><dmn:text>"low"</dmn:text></dmn:inputEntry>
+        <dmn:inputEntry><dmn:text>-</dmn:text></dmn:inputEntry>
+        <dmn:outputEntry><dmn:text>"ticket-only"</dmn:text></dmn:outputEntry>
+        <dmn:outputEntry><dmn:text>1440</dmn:text></dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+</dmn:definitions>

@@ -1,0 +1,87 @@
+# UAPF-IP Capability Namespace: event
+# License: MIT
+
+namespace: event
+title: Event emission and subscription
+abstract: |
+  Capabilities for emitting domain and audit events from a running process,
+  and for subscribing to events emitted by other systems. Events are
+  CloudEvents v1.0 records with UAPF-IP extension attributes.
+  
+  Audit events emitted by the runtime itself (session lifecycle, capability
+  invocations, guardrail enforcement) do not use event.emit — they flow
+  through the protocol's own audit channel. event.emit is for
+  domain-specific events the process wants to publish to the host's
+  event infrastructure.
+
+status:
+  spec_version: v0.1
+  stability: reserved-normative
+  introduced: 2026
+
+operations:
+
+  event.emit:
+    version: 1
+    summary: Emit a domain event to the host's event infrastructure.
+    input:
+      type: object
+      required: [type, data]
+      properties:
+        type:
+          type: string
+          description: CloudEvents `type` attribute. Recommended reverse-DNS form.
+        source:
+          type: string
+          description: CloudEvents `source` attribute. If absent, host fills with session identifier.
+        subject: { type: string }
+        data: { type: object }
+        datacontenttype:
+          type: string
+          default: application/json
+    output:
+      type: object
+      required: [eventId]
+      properties:
+        eventId: { type: string }
+        publishedAt: { type: string, format: date-time }
+    side_effects:
+      - external_call
+    sla:
+      invocation_timeout_ms: 5000
+    failure_modes:
+      - schema_violation
+      - bus_unavailable
+      - unauthorized
+
+  event.subscribe:
+    version: 1
+    summary: Subscribe to events matching a filter; deliver to a callback.
+    input:
+      type: object
+      required: [filter, deliverTo]
+      properties:
+        filter:
+          type: object
+          description: |
+            CloudEvents subscription filter (type prefix, source prefix,
+            attribute predicates).
+        deliverTo:
+          type: string
+          format: uri
+          description: Runtime endpoint to deliver matching events to.
+        maxBatch: { type: integer, default: 1 }
+        ttlSeconds: { type: integer }
+    output:
+      type: object
+      required: [subscriptionId]
+      properties:
+        subscriptionId: { type: string }
+    side_effects:
+      - state_mutation
+    sla:
+      invocation_timeout_ms: 5000
+    failure_modes:
+      - invalid_filter
+      - unauthorized
+      - subscription_quota_exceeded

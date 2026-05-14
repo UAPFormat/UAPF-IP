@@ -1,0 +1,125 @@
+# UAPF-IP Capability Namespace: data
+# License: MIT
+
+namespace: data
+title: Structured data access
+abstract: |
+  Capabilities for reading, writing, and querying structured records
+  managed by the host. Any host backed by a database, ERP, CRM, EHR,
+  or time-series store typically implements these operations.
+
+status:
+  spec_version: v0.1
+  stability: reserved-normative
+  introduced: 2026
+
+operations:
+
+  data.read:
+    version: 1
+    summary: Read a single record by identifier.
+    input:
+      type: object
+      required: [entity, id]
+      properties:
+        entity:
+          type: string
+          description: Entity type (e.g. "customer", "invoice", "patient").
+        id:
+          type: string
+          description: Record identifier within the entity type.
+        fields:
+          type: array
+          items: { type: string }
+          description: Optional field projection. If absent, host returns its default field set.
+        asOf:
+          type: string
+          format: date-time
+          description: |
+            Optional point-in-time query. Hosts implementing the Federated
+            Regulatory Determinism profile MUST support `asOf` reads.
+    output:
+      type: object
+      required: [entity, id, data]
+      properties:
+        entity: { type: string }
+        id: { type: string }
+        data: { type: object }
+        version:
+          type: string
+          description: Version identifier of the returned record.
+        lastModified:
+          type: string
+          format: date-time
+    side_effects: []
+    sla:
+      invocation_timeout_ms: 3000
+    failure_modes:
+      - record_not_found
+      - unauthorized
+      - field_restricted
+
+  data.write:
+    version: 1
+    summary: Create or update a record.
+    input:
+      type: object
+      required: [entity, data]
+      properties:
+        entity: { type: string }
+        id:
+          type: string
+          description: If present, update; if absent, create.
+        data: { type: object }
+        ifVersion:
+          type: string
+          description: Optimistic concurrency token; reject if current version differs.
+    output:
+      type: object
+      required: [id, version]
+      properties:
+        id: { type: string }
+        version: { type: string }
+    side_effects:
+      - state_mutation
+    sla:
+      invocation_timeout_ms: 5000
+    failure_modes:
+      - validation_failed
+      - version_conflict
+      - unauthorized
+      - quota_exceeded
+
+  data.query:
+    version: 1
+    summary: Query records by filter predicate.
+    input:
+      type: object
+      required: [entity, filter]
+      properties:
+        entity: { type: string }
+        filter:
+          type: object
+          description: Host-evaluated filter expression. Specific syntax is host-defined; common dialects are RSQL and OData.
+        fields:
+          type: array
+          items: { type: string }
+        sort:
+          type: array
+          items: { type: string }
+        limit: { type: integer, maximum: 1000 }
+        cursor: { type: string }
+    output:
+      type: object
+      required: [results]
+      properties:
+        results: { type: array, items: { type: object } }
+        nextCursor: { type: string }
+        totalEstimate: { type: integer }
+    side_effects: []
+    sla:
+      invocation_timeout_ms: 10000
+    failure_modes:
+      - invalid_filter
+      - unauthorized
+      - quota_exceeded

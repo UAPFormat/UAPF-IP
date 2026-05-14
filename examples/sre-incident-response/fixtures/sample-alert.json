@@ -1,0 +1,16 @@
+{
+  "alertId": "alrt_5fb27a91",
+  "source": "monitoring.example.com",
+  "service": "checkout-api",
+  "metric": "http_request_duration_p99",
+  "threshold": 500,
+  "observed": 1240,
+  "unit": "ms",
+  "firedAt": "2026-05-14T03:02:17Z",
+  "tags": {
+    "environment": "production",
+    "region": "eu-west-1",
+    "team": "payments"
+  },
+  "description": "p99 latency on checkout-api exceeded 500ms threshold; currently 1240ms."
+}

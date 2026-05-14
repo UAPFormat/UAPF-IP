@@ -1,0 +1,23 @@
+# Local artifacts
+.cache/
+.DS_Store
+*.swp
+*.tmp
+
+# Editor configs (use .editorconfig instead)
+.vscode/
+.idea/
+
+# Build outputs
+dist/
+build/
+node_modules/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# Secrets (never committed)
+.env
+.env.*
+*.key
+*.pem
